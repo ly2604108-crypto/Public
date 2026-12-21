@@ -326,7 +326,12 @@ fun JaxApp(speakFn: (String) -> Unit) {
             },
             confirmButton = {
                 Button(onClick = {
-                    prefs.edit().putString("api_key", apiKey.trim()).putString("model", modelName.trim()).apply()
+                    val cleanKey = apiKey.trim()
+                    val cleanModel = modelName.trim().ifEmpty { "google/gemini-2.0-flash-001" }
+                    apiKey = cleanKey
+                    modelName = cleanModel
+                    prefs.edit().putString("api_key", cleanKey).putString("model", cleanModel).apply()
+                    messages.add(ChatMsg("تم حفظ المفتاح (${cleanKey.take(10)}...) والموديل: $cleanModel", false))
                     showSettings = false
                 }) { Text("حفظ") }
             },
@@ -462,7 +467,9 @@ private suspend fun askOpenRouter(apiKey: String, model: String, prompt: String)
         val url = URL("https://openrouter.ai/api/v1/chat/completions")
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
-            setRequestProperty("Authorization", "Bearer $apiKey")
+            setRequestProperty("Authorization", "Bearer ${apiKey.trim()}")
+            setRequestProperty("HTTP-Referer", "https://github.com/ly2604108-crypto/Public")
+            setRequestProperty("X-Title", "JAX-Android")
             setRequestProperty("Content-Type", "application/json")
             connectTimeout = 15000
             readTimeout = 25000
