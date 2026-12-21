@@ -15,7 +15,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build Debug APK with filtered errors
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+      - name: Show root cause on failure
+        if: failure()
+        run: |
+          grep -nE "FAILURE:|Could not|Unresolved reference|e: |Execution failed|A problem occurred" build.log | head -n 30 || true
       - uses: actions/upload-artifact@v4
         if: success()
         with:
