@@ -31,6 +31,15 @@ android {
     buildFeatures { compose = true }
 }
 
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "androidx.compose.material" && requested.name == "material-ripple") {
+            useVersion("1.7.6")
+            because("Align material-ripple with compose-bom 2024.12.01")
+        }
+    }
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
