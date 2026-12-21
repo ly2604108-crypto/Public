@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JAX - معاينة المتصفح</title>
+  <style>
+    body{margin:0;font-family:system-ui,sans-serif;background:#0e1117;color:#fff;display:flex;flex-direction:column;height:100vh}
+    header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#161b22;border-bottom:1px solid #30363d}
+    .orb{width:54px;height:54px;border-radius:50%;margin:14px auto;background:#00c853;box-shadow:0 0 24px #00c85388;transition:.25s}
+    #log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:82%;padding:10px 12px;border-radius:12px;background:#21262d;white-space:pre-line}
+    .me{align-self:flex-start;background:#1f6feb}
+    footer{display:flex;gap:8px;padding:10px;background:#161b22}
+    input{flex:1;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0e1117;color:#fff}
+    button{padding:10px 14px;border:0;border-radius:8px;background:#1f6feb;color:#fff;cursor:pointer}
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>JAX - جاكس</strong> <span id="state" style="color:#00c853;font-size:13px">جاهز للاستقبال</span></div>
+    <button onclick="showMem()">الذاكرة</button>
+  </header>
+  <div class="orb" id="orb"></div>
+  <div id="log"><div class="msg">أهلاً يا إبراهيم! هذه معاينة متصفح لواجهة جاكس. جرّب: «تذكر ...»، «كم الساعة»، «ابحث عن ...»، «احذف ملف».</div></div>
+  <footer>
+    <input id="inp" placeholder="اكتب أمرك لجاكس..." onkeydown="if(event.key===\"Enter\")sendCmd()" />
+    <button onclick="sendCmd()">إرسال</button>
+  </footer>
+  <script>
+    const mem = JSON.parse(localStorage.getItem("jax_mem") || "[]");
+    const orb = document.getElementById("orb"), st = document.getElementById("state"), log = document.getElementById("log");
+    function setState(t,c){ st.textContent=t; st.style.color=c; orb.style.background=c; orb.style.boxShadow="0 0 24px "+c+"88"; }
+    function addMsg(t,me=false){ const d=document.createElement("div"); d.className="msg"+(me?" me":""); d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; }
+    function showMem(){ addMsg(mem.length ? "المحفوظات:\n- "+mem.join("\n- ") : "الذاكرة فارغة."); }
+    function sendCmd(){
+      const inp=document.getElementById("inp"), cmd=inp.value.trim(); if(!cmd) return; inp.value="";
+      addMsg(cmd,true);
+      if(/احذف|حذف|امسح|تحويل|شراء/.test(cmd) && !cmd.startsWith("تأكيد:")){
+        setState("بانتظار التأكيد","#ffb300");
+        addMsg("أمر حساس يحتاج تأكيدك. اكتب: تأكيد: " + cmd);
+        return;
+      }
+      setState("جاري التنفيذ...","#aa00ff");
+      const clean=cmd.replace(/^تأكيد:\s*/,"");
+      let reply="";
+      if(clean.startsWith("تذكر ")){ mem.push(clean.slice(5)); localStorage.setItem("jax_mem",JSON.stringify(mem)); reply="تم الحفظ في الذاكرة."; }
+      else if(clean.includes("الساعة")||clean.includes("الوقت")) reply="الوقت الآن: "+new Date().toLocaleString("ar");
+      else if(clean.startsWith("ابحث عن ")){ const q=clean.slice(9); window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank"); reply="تم فتح البحث عن: "+q; }
+      else reply="تم استلام الأمر محلياً في المعاينة: "+clean;
+      setTimeout(()=>{ addMsg(reply); setState("جاهز للاستقبال","#00c853"); },250);
+    }
+  </script>
+</body>
+</html>

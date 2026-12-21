@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">JAX - جاكس</string>
+    <string name="accessibility_desc">تُستخدم خدمة تسهيل الاستخدام لجاكس فقط لتنفيذ الأوامر التي تطلبها بموافقتك الصريحة مثل قراءة العناصر أو الضغط على الأزرار.</string>
+</resources>
