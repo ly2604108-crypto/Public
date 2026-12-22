@@ -238,6 +238,18 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         inputText = ""
 
         val norm = normalizeArabic(q)
+        val bridgedReply = JaxLiveBridge.dispatchCommand(
+            context = context,
+            rawInput = q,
+            batteryPct = getBatteryInfo(context).first,
+            lat = 15.469,
+            lon = 44.247,
+            isOnline = true
+        )
+        if (bridgedReply != null) {
+            reply(bridgedReply)
+            return
+        }
         val hasAi = apiKey.isNotBlank() || geminiKey.isNotBlank() || customEndpoint.isNotBlank()
 
         if (norm.contains("استقرار اليوم") || norm.contains("جاهزيه اليوم")) {
