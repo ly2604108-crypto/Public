@@ -614,6 +614,8 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
             dismissButton = { TextButton(onClick = { showSettings = false }) { Text("إلغاء") } }
         )
     }
+}
+
         
 
 private fun normalizeArabic(input: String): String = input.lowercase(Locale.ROOT)
@@ -918,6 +920,6 @@ private fun jaxTryLaunchApp(c: android.content.Context, raw: String): String? {
         }
     }
     return "التطبيق ($q) غير مثبت على الجهاز."
-}
+
 }
 }
