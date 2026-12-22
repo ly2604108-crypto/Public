@@ -153,6 +153,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
 @Composable
 fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
+    var showHudSuite by remember { mutableStateOf(true) }
     val context = LocalContext.current
                 val hudVisible = remember { mutableStateOf(true) }
                 val hudState = remember {
@@ -921,10 +922,6 @@ private suspend fun testOpenRouterKey(apiKey: String, model: String): String = w
     try {
         val conn = (URL("https://openrouter.ai/api/v1/chat/completions").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; setRequestProperty("Authorization", "Bearer $apiKey"); setRequestProperty("Content-Type", "application/json")
-                    if (endpoint.contains("openrouter.ai")) {
-                        setRequestProperty("HTTP-Referer", "https://github.com/ly2604108-crypto/Public")
-                        setRequestProperty("X-Title", "JAX Ultra Android")
-                    }
             connectTimeout = 10000; readTimeout = 15000; doOutput = true
         }
         val body = JSONObject().put("model", model.ifBlank { "openrouter/free" }).put("max_tokens", 8).put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", "hi")))
