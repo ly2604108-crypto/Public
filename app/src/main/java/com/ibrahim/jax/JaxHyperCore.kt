@@ -39,8 +39,12 @@ object JaxHyperCore {
     // 3) بصمة الجلسة والقرار
     fun sessionFingerprint(prefs: SharedPreferences, seed: String): String {
         val clean = seed.trim().ifEmpty { "HYPER-SEED" }
-        val hash = clean.fold(0L) { acc, ch -> ((acc * 31L) + ch.code.toLong()) and 0x7FFFFFFFL }
-        val hex = java.lang.Long.toHexString(hash).uppercase(Locale.US).padStart(8, 0)
+        var hash: Long = 0L
+        for (i in 0 until clean.length) {
+            val code: Long = clean[i].code.toLong()
+            hash = ((hash * 31L) + code) and 0x7FFFFFFFL
+        }
+        val hex = java.lang.Long.toHexString(hash).uppercase(Locale.US).padStart(8, '0')
         prefs.edit().putString("hyper_last_fp", "$hex@${stamp()}").apply()
         return "🧬 بصمة الجلسة: JAX-$hex (${stamp()})"
     }
