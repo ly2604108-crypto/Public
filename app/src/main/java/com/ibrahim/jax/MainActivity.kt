@@ -114,7 +114,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    background = Color(0xFF090D12),
+                    background = Color(0xFF090D12
+                    surface = Color(0xFF131B26),
+                    onBackground = Color(0xFFE6EDF3),
+                    onSurface = Color(0xFFE6EDF3),
+                    primary = Color(0xFF00D4A6),
+                    onPrimary = Color(0xFF041014),
+                    secondary = Color(0xFF38BDF8),
+                ),
                     surface = Color(0xFF131B26),
                     primary = Color(0xFF00D4A6),
                     secondary = Color(0xFF38BDF8)
