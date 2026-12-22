@@ -1,4 +1,5 @@
 package com.ibrahim.jax
+import androidx.compose.foundation.text.selection.SelectionContainer
 
 import android.Manifest
 import android.app.Activity
@@ -97,10 +98,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    background = Color(0xFF0B0F14),
-                    surface = Color(0xFF151C24),
-                    primary = Color(0xFF00E676),
-                    secondary = Color(0xFF1E88E5)
+                    background = Color(0xFF090D12),
+                    surface = Color(0xFF131B26),
+                    primary = Color(0xFF00D4A6),
+                    secondary = Color(0xFF38BDF8)
                 )
             ) {
                 JaxApp(
@@ -486,10 +487,10 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         isListening -> Color(0xFFFF5252)
         isThinking -> Color(0xFF29B6F6)
         timerText.isNotEmpty() -> Color(0xFFFFC107)
-        else -> Color(0xFF00E676)
+        else -> Color(0xFF00D4A6)
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF0B0F14)).padding(12.dp)) {
+    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF090D12)).padding(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -517,7 +518,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         }
 
         Box(
-            modifier = Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF151C24)).clickable {
+            modifier = Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF131B26)).clickable {
                 if (isListening) { speechRecognizer.stopListening(); isListening = false } else startListening()
             },
             contentAlignment = Alignment.Center
@@ -527,18 +528,40 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
 
         Spacer(Modifier.height(8.dp))
 
+        SelectionContainer {
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
-            items(messages) { msg ->
+            items(messages) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) {
+                        Text(
+                            text = "نسخ",
+                            fontSize = 11.sp,
+                            color = Color(0xFF00D4A6),
+                            modifier = Modifier.clickable { copyJaxText(context, msg.text) }
+                        )
+                        val codeBlock = extractJaxCodeBlock(msg.text)
+                        if (codeBlock != null) {
+                            Text(
+                                text = "نسخ الكود",
+                                fontSize = 11.sp,
+                                color = Color(0xFF38BDF8),
+                                modifier = Modifier.clickable { copyJaxText(context, codeBlock, "JAX_CODE") }
+                            )
+                        }
+                    } msg ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start) {
                     Column(
                         modifier = Modifier.widthIn(max = 295.dp).clip(RoundedCornerShape(14.dp))
-                            .background(if (msg.isUser) Color(0xFF1E88E5) else Color(0xFF1C2530)).padding(10.dp)
+                            .background(if (msg.isUser) Color(0xFF38BDF8) else Color(0xFF1C2530)).padding(10.dp)
                     ) {
                         Text(msg.text, color = Color.White, fontSize = 14.sp, lineHeight = 20.sp)
                         Text(msg.time, color = Color(0x99FFFFFF), fontSize = 10.sp, modifier = Modifier.align(Alignment.End))
                     }
                 }
             }
+        }
         }
 
         Spacer(Modifier.height(6.dp))
@@ -558,7 +581,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                             },
                             label = { Text(if (isVoiceEnabled) "صوت ✓" else "صوت ✕", fontSize = 12.sp) }
                         )
-                        AssistChip(onClick = { showShortcuts = true }, label = { Text("⚡ الاختصارات", color = Color(0xFF00E676), fontSize = 12.sp) })
+                        AssistChip(onClick = { showShortcuts = true }, label = { Text("⚡ الاختصارات", color = Color(0xFF00D4A6), fontSize = 12.sp) })
             AssistChip(onClick = { handleCommand("الطقس") }, label = { Text("🌤️ المحويت", color = Color.White, fontSize = 12.sp) })
             AssistChip(onClick = { handleCommand("اقرا اخر رد") }, label = { Text("🔊 قراءة", color = Color.White, fontSize = 12.sp) })
         }
@@ -592,7 +615,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                 modifier = Modifier.weight(1f), singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                    focusedBorderColor = Color(0xFF00E676), unfocusedBorderColor = Color(0xFF334155)
+                    focusedBorderColor = Color(0xFF00D4A6), unfocusedBorderColor = Color(0xFF334155)
                 )
             )
 
@@ -600,7 +623,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
 
             Button(
                 onClick = { handleCommand(inputText) },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00D4A6)),
                 modifier = Modifier.height(44.dp)
             ) { Text("إرسال", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         }
@@ -624,7 +647,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
     if (showSettings) {
         AlertDialog(
             onDismissRequest = { showSettings = false },
-            containerColor = Color(0xFF151C24),
+            containerColor = Color(0xFF131B26),
             title = { Text("إعدادات JAX Ultra", color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -639,7 +662,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                         testResult = "جاري الفحص..."
                         scope.launch { testResult = testOpenRouterKey(apiKey.trim(), modelName.trim()) }
                     }, modifier = Modifier.fillMaxWidth()) { Text("فحص OpenRouter") }
-                    if (testResult.isNotEmpty()) Text(testResult, color = if (testResult.startsWith("✅")) Color(0xFF00E676) else Color(0xFFFF8A80), fontSize = 12.sp)
+                    if (testResult.isNotEmpty()) Text(testResult, color = if (testResult.startsWith("✅")) Color(0xFF00D4A6) else Color(0xFFFF8A80), fontSize = 12.sp)
                 }
             },
             confirmButton = {
@@ -964,4 +987,20 @@ private fun jaxTryLaunchApp(c: android.content.Context, raw: String): String? {
     }
     return "التطبيق ($q) غير مثبت على الجهاز."
 
+
+private fun extractJaxCodeBlock(text: String): String? {
+    val start = text.indexOf("```")
+    if (start == -1) return null
+    val bodyStart = text.indexOf('\n', start)
+    if (bodyStart == -1) return null
+    val end = text.indexOf("```", bodyStart + 1)
+    if (end == -1) return null
+    return text.substring(bodyStart + 1, end).trim().ifEmpty { null }
+}
+
+private fun copyJaxText(context: android.content.Context, text: String, label: String = "JAX") {
+    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    cm.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
+    android.widget.Toast.makeText(context, "تم النسخ", android.widget.Toast.LENGTH_SHORT).show()
+}
 }
