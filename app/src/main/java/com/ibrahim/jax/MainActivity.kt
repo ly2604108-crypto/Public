@@ -919,3 +919,5 @@ private fun jaxTryLaunchApp(c: android.content.Context, raw: String): String? {
     }
     return "التطبيق ($q) غير مثبت على الجهاز."
 }
+}
+}
