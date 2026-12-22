@@ -607,7 +607,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                         "ملاحظاتي" to "اعرض ملاحظاتي", "مؤقت 5 د" to "مؤقت 5 دقائق"
                     ))
                 }
-            },
+            ,
             confirmButton = { TextButton(onClick = { showShortcuts = false }) { Text("إغلاق", color = Color(0xFF00E676)) } }
         )
         // balanced extra brace
