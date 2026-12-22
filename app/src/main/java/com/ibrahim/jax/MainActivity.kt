@@ -750,7 +750,7 @@ private fun tryCalculate(raw: String): String? {
     val m = Regex("^(-?\\d+(?:\\.\\d+)?)\\s*([+\\-*/])\\s*(-?\\d+(?:\\.\\d+)?)$").matchEntire(expr) ?: return null
     val a = m.groupValues[1].toDouble(); val b = m.groupValues[3].toDouble()
     val res = when (m.groupValues[2]) { "+" -> a + b; "-" -> a - b; "*" -> a * b; "/" -> if (b != 0.0) a / b else return "قسمة على صفر."; else -> return null }
-    return "الناتج: " + (if (res % 1.0 == 0.0) res.toLong().toString() else "%.4f".format(res).trimEnd(0).trimEnd(.))
+    return "الناتج: " + (if (res % 1.0 == 0.0) res.toLong().toString() else res.toBigDecimal().stripTrailingZeros().toPlainString())
 }
 
 private fun handleCommCommand(context: Context, norm: String, raw: String): String? {
