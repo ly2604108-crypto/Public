@@ -927,4 +927,3 @@ private fun callGeminiDirect(apiKey: String, prompt: String): String {
         "__ERR__NET"
     }
 }
-}
