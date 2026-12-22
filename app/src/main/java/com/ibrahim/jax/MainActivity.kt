@@ -1,4 +1,6 @@
 package com.ibrahim.jax
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.selection.SelectionContainer
 
 import android.Manifest
@@ -506,7 +508,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         else -> Color(0xFF00D4A6)
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF090D12)).padding(12.dp)) {
+    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF090D12)).navigationBarsPadding().imePadding().padding(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -603,7 +605,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
             AssistChip(onClick = { handleCommand("اقرا اخر رد") }, label = { Text("🔊 قراءة", color = Color.White, fontSize = 12.sp) })
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
             Button(
                 onClick = { if (isListening) { speechRecognizer.stopListening(); isListening = false } else startListening() },
                 colors = ButtonDefaults.buttonColors(containerColor = if (isListening) Color(0xFFFF5252) else Color(0xFF1E293B)),
