@@ -564,7 +564,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         }
     }
 
-    if (showShortcuts) {
+    if (showShortcuts) { JaxAppGridShortcutsDialog(onDismiss = { showShortcuts = false }, onSelectCommand = { _ = jaxTryLaunchApp(this@MainActivity, it) }) } if (false) {
         AlertDialog(
             onDismissRequest = { showShortcuts = false },
             containerColor = Color(0xFF151C24),
@@ -926,4 +926,13 @@ private fun callGeminiDirect(apiKey: String, prompt: String): String {
     } catch (_: Exception) {
         "__ERR__NET"
     }
+}
+
+private fun jaxTryLaunchApp(c: android.content.Context, raw: String): String? {
+ val t = raw.trim().lowercase()
+ if (!t.startsWith("افتح ") && !t.startsWith("شغل ")) return null
+ val q = t.removePrefix("افتح ").removePrefix("شغل ").replace("تطبيق", "").trim()
+ val pkgs = when { "واتساب" in q -> listOf("com.whatsapp","com.whatsapp.w4b"); "فيسبوك" in q -> listOf("com.facebook.katana","com.facebook.lite"); "يوتيوب" in q -> listOf("com.google.android.youtube"); else -> emptyList() }
+ for (pkg in pkgs) { val i = c.packageManager.getLaunchIntentForPackage(pkg); if (i != null) { i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); return "OK" } }
+ return null
 }
