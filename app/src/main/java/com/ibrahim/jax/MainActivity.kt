@@ -647,7 +647,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
             dismissButton = { TextButton(onClick = { showSettings = false }) { Text("إلغاء") } }
         )
     }
-        }
+        
 
 private fun normalizeArabic(input: String): String = input.lowercase(Locale.ROOT)
     .replace("[أإآ]".toRegex(), "ا").replace("ة", "ه").replace("ى", "ي").replace("\\s+".toRegex(), " ").trim()
