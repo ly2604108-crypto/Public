@@ -569,9 +569,9 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                 onDismiss = { showShortcuts = false },
                 onSelectCommand = { cmd ->
                     showShortcuts = false
-                    val res = jaxTryLaunchApp(this@MainActivity, cmd)
+                    val res = jaxTryLaunchApp(context, cmd)
                     if (res != null) {
-                        android.widget.Toast.makeText(this@MainActivity, res, android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, res, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             )
