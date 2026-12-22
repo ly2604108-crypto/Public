@@ -898,17 +898,33 @@ private fun callOpenCompatible(endpoint: String, key: String, model: String, his
     else JSONObject(resp).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content").trim()
 } catch (_: Exception) { "__ERR__NET" }
 
-private fun callGeminiDirect(apiKey: String, prompt: String): String = try {
-    val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey.trim()}").openConnection() as HttpURLConnection).apply {
-        requestMethod = "POST"; setRequestProperty("Content-Type", "application/json"); connectTimeout = 15000; readTimeout = 30000; doOutput = true
+private fun callGeminiDirect(apiKey: String, prompt: String): String {
+    return try {
+        val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey.trim()}").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            setRequestProperty("Content-Type", "application/json")
+            connectTimeout = 15000
+            readTimeout = 30000
+            doOutput = true
+        }
+        val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
+        OutputStreamWriter(conn.outputStream).use { it.write(body.toString()) }
+        val code = conn.responseCode
+        val resp = BufferedReader(InputStreamReader(if (code in 200..299) conn.inputStream else conn.errorStream)).use { it.readText() }
+        if (code !in 200..299) {
+            "__ERR__$code"
+        } else {
+            JSONObject(resp)
+                .getJSONArray("candidates")
+                .getJSONObject(0)
+                .getJSONObject("content")
+                .getJSONArray("parts")
+                .getJSONObject(0)
+                .optString("text", "")
+                .trim()
+        }
+    } catch (_: Exception) {
+        "__ERR__NET"
     }
-    val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
-    OutputStreamWriter(conn.outputStream).use { it.write(body.toString()) }
-    val code = conn.responseCode
-    val resp = BufferedReader(InputStreamReader(if (code in 200..299) conn.inputStream else conn.errorStream)).use { it.readText() }
-    if (code !in 200..299) "__ERR__$code"
-    else JSONObject(resp).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
-} catch (_: Exception) { "__ERR__NET" 
-// JAX Ultra Integration Hook
-val jaxHubReady = JaxIntegrationHub
+}
 }
