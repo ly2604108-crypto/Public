@@ -618,6 +618,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
 
         
 
+}
 private fun normalizeArabic(input: String): String = input.lowercase(Locale.ROOT)
     .replace("[أإآ]".toRegex(), "ا").replace("ة", "ه").replace("ى", "ي").replace("\\s+".toRegex(), " ").trim()
 
@@ -921,5 +922,4 @@ private fun jaxTryLaunchApp(c: android.content.Context, raw: String): String? {
     }
     return "التطبيق ($q) غير مثبت على الجهاز."
 
-}
 }
