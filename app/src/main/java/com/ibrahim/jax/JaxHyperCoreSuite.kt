@@ -23,8 +23,22 @@ data class TimeCapsule(
     val cipherPayload: String
 )
 
-// JaxHyperCore already defined in JaxHyperCore.kt
+object JaxHyperCoreSuite {
+    fun simulateRipples(topic: String): List<RippleForecast> = listOf(
+        RippleForecast("محافظ", "$topic: حماية رأس المال", "تراكم بطيء", "استقرار منخفض المخاطر", "تأخر التحديث التقني"),
+        RippleForecast("متوازن", "$topic: اختبار تدريجي", "توسع منضبط", "نمو مستدام", "تشتت الموارد بين مسارات متعددة"),
+        RippleForecast("اندفاعي", "$topic: تنفيذ فوري", "قفزة أو انتكاسة سريعة", "تحول جذري", "استنزاف الاحتياطي قبل التحقق")
+    )
 
+    fun detectCognitiveBias(currentGoal: String, priorGoals: List<String>): BiasAudit {
+        val conflict = priorGoals.any { it.contains("تأجيل") || it.contains("حذر") } &&
+            (currentGoal.contains("فوري") || currentGoal.contains("مخاطرة"))
+        return BiasAudit(
+            hasConflict = conflict,
+            warning = if (conflict) "تنبيه: تعارض محتمل مع أهدافك السابقة" else "لا يوجد تعارض واضح",
+            missingAngle = "تحقق من تكلفة الصيانة والرجوع للخلف قبل التنفيذ"
+        )
+    }
 
     fun reverseEngineerPlan(targetGoal: String): List<String> = listOf(
         "المرحلة 3 (الهدف): $targetGoal",
@@ -60,7 +74,9 @@ data class TimeCapsule(
         val digest = MessageDigest.getInstance("SHA-256")
             .digest("$secret:$content".toByteArray())
             .joinToString("") { "%02x".format(it) }
-        val obf = content.mapIndexed { i, c -> (c.code xor ((secret.getOrElse(i % secret.length) { 'J' }.code) and 0x1F)).toChar() }.joinToString("")
+        val obf = content.mapIndexed { i, c ->
+            (c.code xor ((secret.getOrElse(i % secret.length) { 'J' }.code) and 0x1F)).toChar()
+        }.joinToString("")
         return TimeCapsule(title, unlockEpochMs, digest, obf)
     }
 }
