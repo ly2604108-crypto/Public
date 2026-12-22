@@ -568,49 +568,16 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
             JaxAppGridShortcutsDialog(
                 onDismiss = { showShortcuts = false },
                 onSelectCommand = { cmd ->
+                    showShortcuts = false
                     val res = jaxTryLaunchApp(this@MainActivity, cmd)
                     if (res != null) {
                         android.widget.Toast.makeText(this@MainActivity, res, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             )
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items.forEach { (lbl, cmd) ->
-                                AssistChip(
-                                    onClick = {
-                                        showShortcuts = false
-                                        if (cmd.endsWith(": ")) inputText = cmd else handleCommand(cmd)
-                                    },
-                                    label = { Text(lbl, fontSize = 11.sp) }
-                                )
-                            }
-                        }
-                    }
-                    Section("الأجواء والروتين", Color(0xFF00E676), listOf(
-                        "طقس المحويت" to "الطقس", "استقرار اليوم" to "استقرار اليوم",
-                        "صباح الخير" to "صباح الخير", "وضع النوم" to "وضع النوم", "توفير طاقة" to "توفير طاقة"
-                    ))
-                    Section("نصائح ويوميات", Color(0xFF29B6F6), listOf(
-                        "توازن اليوم" to "توازن اليوم", "دينية" to "نصيحة دينية", "دنيوية" to "نصيحة دنيوية",
-                        "يومياتي" to "اعرض يومياتي", "سجّل يومية:" to "يومياتي: "
-                    ))
-                    Section("مختبر المجتمع", Color(0xFFFFC107), listOf(
-                        "افحص المنسوخ" to "افحص المنسوخ", "مؤشر الهدوء" to "مؤشر الهدوء",
-                        "اختبر رأيي:" to "اختبر رأيي: ", "صغ رسالة:" to "صغ رسالة: "
-                    ))
-                    Section("المواسم والحسابات", Color(0xFF81C784), listOf(
-                        "مواسمي" to "مواسمي", "سجّل موسم:" to "موسم: ",
-                        "حساباتي" to "حساباتي", "تقرير شامل" to "تقرير شامل"
-                    ))
-                    Section("الهاتف والمهام", Color(0xFFCE93D8), listOf(
-                        "حالة الجهاز" to "حالة الجهاز", "مهامي" to "اعرض المهام",
-                        "ملاحظاتي" to "اعرض ملاحظاتي", "مؤقت 5 د" to "مؤقت 5 دقائق"
-                    ))
-                }
-            ,
-            confirmButton = { TextButton(onClick = { showShortcuts = false }) { Text("إغلاق", color = Color(0xFF00E676)) } }
-        )
-        // balanced extra brace
+        }
+
+        if (showSettings) {
 
     if (showSettings) {
         AlertDialog(
