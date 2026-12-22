@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var isTtsReady = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        JaxLiveBridge.restoreSpatialNotes(this)
         super.onCreate(savedInstanceState)
         tts = TextToSpeech(this, this)
         setContent {
