@@ -23,22 +23,8 @@ data class TimeCapsule(
     val cipherPayload: String
 )
 
-object JaxHyperCore {
-    fun simulateRipples(topic: String): List<RippleForecast> = listOf(
-        RippleForecast("محافظ", "$topic: حماية رأس المال", "تراكم بطيء", "استقرار منخفض المخاطر", "تأخر التحديث التقني"),
-        RippleForecast("متوازن", "$topic: اختبار تدريجي", "توسع منضبط", "نمو مستدام", "تشتت الموارد بين مسارات متعددة"),
-        RippleForecast("اندفاعي", "$topic: تنفيذ فوري", "قفزة أو انتكاسة سريعة", "تحول جذري", "استنزاف الاحتياطي قبل التحقق")
-    )
+// JaxHyperCore already defined in JaxHyperCore.kt
 
-    fun detectCognitiveBias(currentGoal: String, priorGoals: List<String>): BiasAudit {
-        val conflict = priorGoals.any { it.contains("تأجيل") || it.contains("حذر") } &&
-            (currentGoal.contains("فوري") || currentGoal.contains("مخاطرة"))
-        return BiasAudit(
-            hasConflict = conflict,
-            warning = if (conflict) "تنبيه: تعارض محتمل مع أهدافك السابقة" else "لا يوجد تعارض واضح",
-            missingAngle = "تحقق من تكلفة الصيانة والرجوع للخلف قبل التنفيذ"
-        )
-    }
 
     fun reverseEngineerPlan(targetGoal: String): List<String> = listOf(
         "المرحلة 3 (الهدف): $targetGoal",

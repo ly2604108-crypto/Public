@@ -50,10 +50,10 @@ object JaxEnginesSuite {
         humidityPct: Double,
         windKmh: Double
     ): Map<String, Double> {
-        val dew = JaxFieldMath.dewPointC(tempC, humidityPct)
+        val dew = localDewPointC(tempC, humidityPct)
         val visibilityKm = (20.0 * (1.0 - (humidityPct / 140.0))).coerceIn(0.5, 30.0)
         val evaporationIndex = ((tempC + 10.0) * (1.0 - humidityPct / 120.0) * (1.0 + windKmh / 40.0)).coerceAtLeast(0.0)
-        val batteryEff = JaxFieldMath.batteryEfficiencyPct(tempC).toDouble()
+        val batteryEff = localBatteryEfficiencyPct(tempC).toDouble()
         val pressureRatio = (1.0 - 2.25577e-5 * altitudeM).pow(5.25588).coerceIn(0.4, 1.05)
         return mapOf(
             "dewPointC" to dew,
@@ -84,4 +84,22 @@ object JaxEnginesSuite {
             kotlin.math.sin(dLon / 2).pow(2)
         return 2 * r * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt(1 - a))
     }
+}
+
+
+private fun localDewPointC(tempC: Double, humidityPct: Double): Double {
+    val rh = humidityPct.coerceIn(1.0, 100.0)
+    val a = 17.27
+    val b = 237.7
+    val alpha = ((a * tempC) / (b + tempC)) + kotlin.math.ln(rh / 100.0)
+    return (b * alpha) / (a - alpha)
+}
+
+private fun localBatteryEfficiencyPct(tempC: Double): Int {
+    val factor = when {
+        tempC < 0.0 -> 0.72 + (tempC + 20.0).coerceAtLeast(0.0) * 0.01
+        tempC > 35.0 -> 1.0 - ((tempC - 35.0) * 0.015)
+        else -> 1.0
+    }
+    return (factor.coerceIn(0.5, 1.0) * 100.0).toInt()
 }
