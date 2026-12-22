@@ -754,7 +754,7 @@ private fun tryCalculate(raw: String): String? {
 }
 
 private fun handleCommCommand(context: Context, norm: String, raw: String): String? {
-    if (norm.contains("واتساب")) {
+    if ((norm.contains("واتساب") || norm.contains("whatsapp"))) {
         val body = raw.substringAfter(":", "").trim()
         val namePart = norm.substringAfter("راسل ").substringBefore(" على واتساب").trim()
         val phone = findContactPhone(context, namePart) ?: Regex("\\+?\\d{7,15}").find(raw)?.value ?: return "لم أجد رقماً لـ \"$namePart\"."
@@ -929,10 +929,26 @@ private fun callGeminiDirect(apiKey: String, prompt: String): String {
 }
 
 private fun jaxTryLaunchApp(c: android.content.Context, raw: String): String? {
- val t = raw.trim().lowercase()
- if (!t.startsWith("افتح ") && !t.startsWith("شغل ")) return null
- val q = t.removePrefix("افتح ").removePrefix("شغل ").replace("تطبيق", "").trim()
- val pkgs = when { "واتساب" in q -> listOf("com.whatsapp","com.whatsapp.w4b"); "فيسبوك" in q -> listOf("com.facebook.katana","com.facebook.lite"); "يوتيوب" in q -> listOf("com.google.android.youtube"); else -> emptyList() }
- for (pkg in pkgs) { val i = c.packageManager.getLaunchIntentForPackage(pkg); if (i != null) { i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); return "OK" } }
- return null
+    val t = raw.trim().lowercase()
+    if (!t.startsWith("افتح ") && !t.startsWith("شغل ") && !t.startsWith("open ")) return null
+    val q = t.removePrefix("افتح ").removePrefix("شغل ").removePrefix("open ").replace("تطبيق", "").trim()
+    val pkgs = when {
+        "واتساب" in q || "whatsapp" in q -> listOf("com.whatsapp", "com.whatsapp.w4b")
+        "فيسبوك" in q || "facebook" in q -> listOf("com.facebook.katana", "com.facebook.lite")
+        "يوتيوب" in q || "youtube" in q -> listOf("com.google.android.youtube")
+        "تليجرام" in q || "telegram" in q -> listOf("org.telegram.messenger", "org.telegram.messenger.web")
+        "انستقرام" in q || "instagram" in q -> listOf("com.instagram.android")
+        "تيك توك" in q || "tiktok" in q -> listOf("com.zhiliaoapp.musically")
+        else -> emptyList()
+    }
+    if (pkgs.isEmpty()) return null
+    for (pkg in pkgs) {
+        val i = c.packageManager.getLaunchIntentForPackage(pkg)
+        if (i != null) {
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            c.startActivity(i)
+            return "تم فتح $q"
+        }
+    }
+    return "التطبيق ($q) غير مثبت على الجهاز."
 }
