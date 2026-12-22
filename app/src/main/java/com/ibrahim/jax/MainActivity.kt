@@ -95,14 +95,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         super.onCreate(savedInstanceState)
         tts = TextToSpeech(this, this)
         setContent {
-            val hudVisible = remember { mutableStateOf(true) }
-            val hudState = remember {
-                JaxHudState(
-                    arLat = 15.469,
-                    arLon = 44.247,
-                    envCondition = "steady"
-                )
-            }
             MaterialTheme(
                 colorScheme = darkColorScheme(
                     background = Color(0xFF0B0F14),
@@ -143,6 +135,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 @Composable
 fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
     val context = LocalContext.current
+                val hudVisible = remember { mutableStateOf(true) }
+                val hudState = remember {
+                    JaxHudState(
+                        arLat = 15.469,
+                        arLon = 44.247,
+                        envCondition = "steady"
+                    )
+                }
                 if (hudVisible.value) {
                     val cal = java.util.Calendar.getInstance()
                     JaxHudSuitePanel(
