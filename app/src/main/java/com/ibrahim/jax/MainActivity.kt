@@ -87,6 +87,22 @@ private val worldlyTipsOffline = listOf(
 
 private fun nowTime(): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 
+private fun extractJaxCodeBlock(text: String): String? {
+    val start = text.indexOf("```")
+    if (start == -1) return null
+    val bodyStart = text.indexOf('\n', start)
+    if (bodyStart == -1) return null
+    val end = text.indexOf("```", bodyStart + 1)
+    if (end == -1) return null
+    return text.substring(bodyStart + 1, end).trim().ifEmpty { null }
+}
+
+private fun copyJaxText(context: android.content.Context, text: String, label: String = "JAX") {
+    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    cm.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
+    android.widget.Toast.makeText(context, "تم النسخ", android.widget.Toast.LENGTH_SHORT).show()
+}
+
 class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
@@ -530,27 +546,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
 
         SelectionContainer {
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
-            items(messages) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(top = 4.dp)
-                    ) {
-                        Text(
-                            text = "نسخ",
-                            fontSize = 11.sp,
-                            color = Color(0xFF00D4A6),
-                            modifier = Modifier.clickable { copyJaxText(context, msg.text) }
-                        )
-                        val codeBlock = extractJaxCodeBlock(msg.text)
-                        if (codeBlock != null) {
-                            Text(
-                                text = "نسخ الكود",
-                                fontSize = 11.sp,
-                                color = Color(0xFF38BDF8),
-                                modifier = Modifier.clickable { copyJaxText(context, codeBlock, "JAX_CODE") }
-                            )
-                        }
-                    } msg ->
+            items(messages) { msg ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start) {
                     Column(
                         modifier = Modifier.widthIn(max = 295.dp).clip(RoundedCornerShape(14.dp))
@@ -560,7 +556,28 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                         Text(msg.time, color = Color(0x99FFFFFF), fontSize = 10.sp, modifier = Modifier.align(Alignment.End))
                     }
                 }
-            }
+            
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Text(
+                                text = "نسخ",
+                                fontSize = 11.sp,
+                                color = Color(0xFF00D4A6),
+                                modifier = Modifier.clickable { copyJaxText(context, msg.text) }
+                            )
+                            val codeBlock = extractJaxCodeBlock(msg.text)
+                            if (codeBlock != null) {
+                                Text(
+                                    text = "نسخ الكود",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFF38BDF8),
+                                    modifier = Modifier.clickable { copyJaxText(context, codeBlock, "JAX_CODE") }
+                                )
+                            }
+                        }
+                    }
         }
         }
 
@@ -987,20 +1004,4 @@ private fun jaxTryLaunchApp(c: android.content.Context, raw: String): String? {
     }
     return "التطبيق ($q) غير مثبت على الجهاز."
 
-
-private fun extractJaxCodeBlock(text: String): String? {
-    val start = text.indexOf("```")
-    if (start == -1) return null
-    val bodyStart = text.indexOf('\n', start)
-    if (bodyStart == -1) return null
-    val end = text.indexOf("```", bodyStart + 1)
-    if (end == -1) return null
-    return text.substring(bodyStart + 1, end).trim().ifEmpty { null }
-}
-
-private fun copyJaxText(context: android.content.Context, text: String, label: String = "JAX") {
-    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-    cm.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
-    android.widget.Toast.makeText(context, "تم النسخ", android.widget.Toast.LENGTH_SHORT).show()
-}
 }
