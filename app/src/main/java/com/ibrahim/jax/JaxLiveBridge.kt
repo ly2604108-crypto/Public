@@ -67,6 +67,31 @@ object JaxLiveBridge {
         isOnline: Boolean
     ): String? {
         val trimmed = rawInput.trim()
+        val lower = trimmed.lowercase()
+        if (
+            lower.contains("بلوتوث") ||
+            lower.contains("bluetooth")
+        ) {
+            val wantOff = lower.contains("اطف") || lower.contains("ايقاف") || lower.contains("إيقاف") || lower.contains("off") || lower.contains("disable")
+            return try {
+                val intent = if (wantOff) {
+                    android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
+                } else {
+                    android.content.Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE)
+                }
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+                if (wantOff) "تم فتح إعدادات البلوتوث لإيقافه." else "تم طلب تفعيل البلوتوث عبر النظام."
+            } catch (_: SecurityException) {
+                val fallback = android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).apply {
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(fallback)
+                "تم فتح إعدادات البلوتوث (يرجى منح إذن BLUETOOTH_CONNECT)."
+            } catch (e: Exception) {
+                "تعذر التحكم بالبلوتوث: ${e.message ?: "خطأ غير معروف"}"
+            }
+        }
         return when {
             trimmed.startsWith("ماكرو:") -> {
                 val expr = trimmed.removePrefix("ماكرو:").trim()
