@@ -546,7 +546,8 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
 
         Spacer(Modifier.height(8.dp))
 
-        SelectionContainer {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    SelectionContainer {
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             items(messages) { msg ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start) {
@@ -582,6 +583,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                     }
         }
         }
+                    }
 
         Spacer(Modifier.height(6.dp))
 
