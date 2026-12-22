@@ -513,7 +513,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         Spacer(Modifier.height(6.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AssistChip(
@@ -525,7 +525,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                                 isVoiceEnabled = !isVoiceEnabled
                                 if (!isVoiceEnabled) stopSpeakFn()
                             },
-                            label = { Text(if (isVoiceEnabled) "الصوت: شغال" else "الصوت: مطفأ", fontSize = 12.sp) }
+                            label = { Text(if (isVoiceEnabled) "صوت ✓" else "صوت ✕", fontSize = 12.sp) }
                         )
                         AssistChip(onClick = { showShortcuts = true }, label = { Text("⚡ الاختصارات", color = Color(0xFF00E676), fontSize = 12.sp) })
             AssistChip(onClick = { handleCommand("الطقس") }, label = { Text("🌤️ المحويت", color = Color.White, fontSize = 12.sp) })
