@@ -164,13 +164,27 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
                 }
                 if (hudVisible.value) {
                     val cal = java.util.Calendar.getInstance()
-                    JaxHudSuitePanel(
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+
+                        TextButton(onClick = { showHudSuite = !showHudSuite }) {
+
+                            Text(if (showHudSuite) "إخفاء اللوحة" else "إظهار اللوحة", color = Color(0xFF00D4A6))
+
+                        }
+
+                    }
+
+                    if (showHudSuite) {
+
+                        JaxHudSuitePanel(
                         state = hudState,
                         hourOfDay = cal.get(java.util.Calendar.HOUR_OF_DAY),
                         speedKmh = 0f,
                         batteryPct = getBatteryInfo(context).first,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
+
+                    }
                 }
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("jax_prefs", Context.MODE_PRIVATE) }
@@ -207,6 +221,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         }
     }
     val listState = rememberLazyListState()
+    var showHudSuite by remember { mutableStateOf(true) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
