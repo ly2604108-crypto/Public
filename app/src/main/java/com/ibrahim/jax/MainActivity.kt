@@ -908,4 +908,7 @@ private fun callGeminiDirect(apiKey: String, prompt: String): String = try {
     val resp = BufferedReader(InputStreamReader(if (code in 200..299) conn.inputStream else conn.errorStream)).use { it.readText() }
     if (code !in 200..299) "__ERR__$code"
     else JSONObject(resp).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
-} catch (_: Exception) { "__ERR__NET" }
+} catch (_: Exception) { "__ERR__NET" 
+// JAX Ultra Integration Hook
+val jaxHubReady = JaxIntegrationHub
+}
