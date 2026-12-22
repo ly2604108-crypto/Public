@@ -564,16 +564,16 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         }
     }
 
-    if (showShortcuts) { JaxAppGridShortcutsDialog(onDismiss = { showShortcuts = false }, onSelectCommand = { val launchResult = jaxTryLaunchApp(this@MainActivity, it); if (launchResult != null) { android.widget.Toast.makeText(this@MainActivity, launchResult, android.widget.Toast.LENGTH_SHORT).show() } }) }
-        AlertDialog(
-            onDismissRequest = { showShortcuts = false },
-            containerColor = Color(0xFF151C24),
-            title = { Text("⚡ مركز اختصارات JAX Ultra", color = Color.White, fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    @Composable
-                    fun Section(title: String, color: Color, items: List<Pair<String, String>>) {
-                        Text(title, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    if (showShortcuts) {
+            JaxAppGridShortcutsDialog(
+                onDismiss = { showShortcuts = false },
+                onSelectCommand = { cmd ->
+                    val res = jaxTryLaunchApp(this@MainActivity, cmd)
+                    if (res != null) {
+                        android.widget.Toast.makeText(this@MainActivity, res, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            )
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items.forEach { (lbl, cmd) ->
                                 AssistChip(
@@ -610,7 +610,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
             },
             confirmButton = { TextButton(onClick = { showShortcuts = false }) { Text("إغلاق", color = Color(0xFF00E676)) } }
         )
-    }
+        // balanced extra brace
 
     if (showSettings) {
         AlertDialog(
