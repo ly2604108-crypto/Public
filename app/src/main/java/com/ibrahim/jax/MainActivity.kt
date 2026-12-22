@@ -564,7 +564,7 @@ fun JaxApp(speakFn: (String, Float) -> Unit, stopSpeakFn: () -> Unit) {
         }
     }
 
-    if (showShortcuts) { JaxAppGridShortcutsDialog(onDismiss = { showShortcuts = false }, onSelectCommand = { _ = jaxTryLaunchApp(this@MainActivity, it) }) } if (false) {
+    if (showShortcuts) { JaxAppGridShortcutsDialog(onDismiss = { showShortcuts = false }, onSelectCommand = { val launchResult = jaxTryLaunchApp(this@MainActivity, it); if (launchResult != null) { android.widget.Toast.makeText(this@MainActivity, launchResult, android.widget.Toast.LENGTH_SHORT).show() } }) }
         AlertDialog(
             onDismissRequest = { showShortcuts = false },
             containerColor = Color(0xFF151C24),
